@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">    <meta http-equiv="Pragma" content="no-cache">    <meta http-equiv="Expires" content="0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Pending - DineQRve</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .pending-container {
+            max-width: 600px;
+            margin: 50px auto;
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        .pending-icon {
+            font-size: 80px;
+            color: #ff9800;
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        p {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        .amount {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2e7d32;
+            margin: 20px 0;
+            padding: 20px;
+            background: #e8f5e9;
+            border-radius: 10px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #1a237e;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 10px;
+        }
+        .btn-secondary {
+            background: #666;
+        }
+        .staff-notice {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            color: #1565c0;
+        }
+    </style>
+</head>
+<body>
+    <div class="pending-container">
+        <i class="fas fa-clock pending-icon"></i>
+        <h1>Payment Pending</h1>
+        
+        <div class="amount" id="amount">RM 0.00</div>
+        
+        <div class="staff-notice">
+            <i class="fas fa-info-circle"></i>
+            <strong>Please inform our staff after payment</strong>
+            <p style="margin-top: 10px; font-size: 0.9rem;">Your order will be created once payment is confirmed.</p>
+        </div>
+        
+        <p>Your order is waiting for payment confirmation.</p>
+        <p>You will receive a notification once your order is confirmed.</p>
+        
+        <div>
+            <a href="menu.html" class="btn">Back to Menu</a>
+        </div>
+    </div>
+
+    <script>
+        // Show amount from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const amount = urlParams.get('amount') || '0.00';
+        const method = urlParams.get('method') || 'cash';
+        
+        document.getElementById('amount').textContent = `RM ${parseFloat(amount).toFixed(2)}`;
+        
+        // DON'T clear cart - staff will confirm payment
+        console.log(`⏳ ${method} payment pending - waiting for staff confirmation`);
+    </script>
+</body>
+</html>

@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">    <meta http-equiv="Pragma" content="no-cache">    <meta http-equiv="Expires" content="0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DineQRve - Catering Booking</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Additional Catering Page Styles */
+        .catering-hero {
+            background: linear-gradient(135deg, #1a237e, #283593);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+            border-radius: 15px;
+            margin: 2rem 0;
+        }
+
+        .catering-hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .catering-hero p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .catering-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .info-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .info-section h2 {
+            color: #1a237e;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        .package-card {
+            background: #f5f5f5;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid #1a237e;
+        }
+
+        .package-card h3 {
+            color: #1a237e;
+            margin-bottom: 0.5rem;
+        }
+
+        .package-price {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2e7d32;
+            margin: 0.5rem 0;
+        }
+
+        .package-features {
+            list-style: none;
+            padding: 0;
+        }
+
+        .package-features li {
+            padding: 0.3rem 0;
+            color: #555;
+        }
+
+        .package-features i {
+            color: #2e7d32;
+            margin-right: 0.5rem;
+        }
+
+        .catering-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .catering-form h2 {
+            color: #1a237e;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .required::after {
+            content: " *";
+            color: #d32f2f;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #1a237e;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1rem;
+            background: #1a237e;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .submit-btn:hover {
+            background: #283593;
+        }
+
+        .submit-btn i {
+            font-size: 1.2rem;
+        }
+
+        .success-message {
+            text-align: center;
+            padding: 2rem;
+            background: #e8f5e8;
+            border-radius: 10px;
+            margin: 2rem auto;
+            max-width: 500px;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .success-message i {
+            font-size: 4rem;
+            color: #2e7d32;
+            margin-bottom: 1rem;
+        }
+
+        .success-message h3 {
+            color: #2e7d32;
+            margin-bottom: 0.5rem;
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #d32f2f;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #ffffff;
+            border-top: 3px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .submit-btn.loading .loading-spinner {
+            display: inline-block;
+        }
+
+        .submit-btn.loading .btn-text {
+            display: none;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .back-link {
+            display: inline-block;
+            margin: 1rem 0;
+            color: #1a237e;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link i {
+            margin-right: 0.5rem;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .catering-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .catering-hero h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-qrcode"></i>
+                <h1>DineQRve</h1>
+            </div>
+            <p class="tagline">Catering Services & Event Management</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Back Link -->
+        <a href="landing.html" class="back-link">
+            <i class="fas fa-arrow-left"></i> Back to Order Type Selection
+        </a>
+
+        <!-- Hero Section -->
+        <div class="catering-hero">
+            <h1><i class="fas fa-utensils"></i> Arbhi Catering Services</h1>
+            <p>Make your events memorable with our premium catering packages</p>
+        </div>
+
+        <!-- Success Message -->
+        <div id="success-message" class="success-message">
+            <i class="fas fa-check-circle"></i>
+            <h3>Booking Submitted Successfully!</h3>
+            <p>Thank you for choosing Arbhi Catering. We will contact you within 24 hours to confirm your booking.</p>
+            <button onclick="resetForm()" class="submit-btn" style="margin-top: 1rem; width: auto; padding: 0.75rem 2rem;">
+                <i class="fas fa-plus"></i> New Booking
+            </button>
+        </div>
+
+        <!-- Main Content -->
+        <div id="main-content" class="catering-container">
+            <!-- Left Column: Information -->
+            <div class="info-section">
+                <h2><i class="fas fa-info-circle"></i> Why Choose Us?</h2>
+                
+                <div class="package-card">
+                    <h3>✓ Fresh & Quality Ingredients</h3>
+                    <p>We use only the freshest ingredients prepared by our expert chefs.</p>
+                </div>
+
+                <div class="package-card">
+                    <h3>✓ Customizable Menus</h3>
+                    <p>Tailor your menu to suit your event and dietary requirements.</p>
+                </div>
+
+                <div class="package-card">
+                    <h3>✓ Professional Service</h3>
+                    <p>Our experienced staff ensures your event runs smoothly.</p>
+                </div>
+
+                <h2 style="margin-top: 2rem;">📦 Our Packages</h2>
+                
+                <div class="package-card">
+                    <h3>Basic Package</h3>
+                    <div class="package-price">RM 25 / person</div>
+                    <ul class="package-features">
+                        <li><i class="fas fa-check"></i> 3 Main Dishes</li>
+                        <li><i class="fas fa-check"></i> 2 Side Dishes</li>
+                        <li><i class="fas fa-check"></i> Rice/Noodles</li>
+                        <li><i class="fas fa-check"></i> Drinks</li>
+                        <li><i class="fas fa-check"></i> Simple Dessert</li>
+                    </ul>
+                </div>
+
+                <div class="package-card">
+                    <h3>Premium Package</h3>
+                    <div class="package-price">RM 45 / person</div>
+                    <ul class="package-features">
+                        <li><i class="fas fa-check"></i> 5 Main Dishes</li>
+                        <li><i class="fas fa-check"></i> 4 Side Dishes</li>
+                        <li><i class="fas fa-check"></i> Premium Rice/Noodles</li>
+                        <li><i class="fas fa-check"></i> Welcome Drink</li>
+                        <li><i class="fas fa-check"></i> Dessert Station</li>
+                        <li><i class="fas fa-check"></i> Full Setup & Service</li>
+                    </ul>
+                </div>
+
+                <div class="package-card">
+                    <h3>Corporate Package</h3>
+                    <div class="package-price">RM 35 / person</div>
+                    <ul class="package-features">
+                        <li><i class="fas fa-check"></i> 4 Main Dishes</li>
+                        <li><i class="fas fa-check"></i> 3 Side Dishes</li>
+                        <li><i class="fas fa-check"></i> Rice/Noodles</li>
+                        <li><i class="fas fa-check"></i> Coffee/Tea Station</li>
+                        <li><i class="fas fa-check"></i> Professional Setup</li>
+                    </ul>
+                </div>
+
+                <div class="package-card">
+                    <h3>Wedding Package</h3>
+                    <div class="package-price">Custom Quote</div>
+                    <ul class="package-features">
+                        <li><i class="fas fa-check"></i> Fully Customizable Menu</li>
+                        <li><i class="fas fa-check"></i> Wedding Cake Included</li>
+                        <li><i class="fas fa-check"></i> Full Service Staff</li>
+                        <li><i class="fas fa-check"></i> Decoration Setup</li>
+                        <li><i class="fas fa-check"></i> Tasting Session</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Right Column: Booking Form -->
+            <div>
+                <form id="catering-form" class="catering-form">
+                    <h2><i class="fas fa-calendar-plus"></i> Request a Quote</h2>
+                    
+                    <!-- Error Message -->
+                    <div id="error-message" class="error-message">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span id="error-text"></span>
+                    </div>
+
+                    <!-- Personal Information -->
+                    <div class="form-group">
+                        <label for="name" class="required">Full Name</label>
+                        <input type="text" id="name" name="name" placeholder="Enter your full name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone" class="required">Phone Number</label>
+                        <input type="tel" id="phone" name="phone" placeholder="e.g., 012-3456789" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" placeholder="your@email.com">
+                    </div>
+
+                    <!-- Event Details -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="date" class="required">Event Date</label>
+                            <input type="date" id="date" name="date" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="time">Event Time</label>
+                            <input type="time" id="time" name="time">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="guests" class="required">Number of Guests</label>
+                        <input type="number" id="guests" name="guests" min="10" max="1000" placeholder="e.g., 50" required>
+                    </div>
+
+                    <!-- Package Selection -->
+                    <div class="form-group">
+                        <label for="package">Menu Package</label>
+                        <select id="package" name="package">
+                            <option value="">Select a package</option>
+                            <option value="Basic Package">Basic Package (RM 25/pax)</option>
+                            <option value="Premium Package">Premium Package (RM 45/pax)</option>
+                            <option value="Corporate Package">Corporate Package (RM 35/pax)</option>
+                            <option value="Wedding Package">Wedding Package (Custom quote)</option>
+                        </select>
+                    </div>
+
+                    <!-- Special Requests -->
+                    <div class="form-group">
+                        <label for="requests">Special Requests / Dietary Requirements</label>
+                        <textarea id="requests" name="requests" rows="4" placeholder="e.g., Vegetarian options, Halal requirements, etc."></textarea>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="submit-btn" class="submit-btn">
+                        <span class="btn-text"><i class="fas fa-paper-plane"></i> Submit Booking Request</span>
+                        <span class="loading-spinner"></span>
+                    </button>
+
+                    <p style="text-align: center; margin-top: 1rem; color: #666; font-size: 0.9rem;">
+                        <i class="fas fa-lock"></i> Your information is secure and will only be used for booking purposes.
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer style="margin-top: 3rem; padding: 2rem 0; background: #f5f5f5; text-align: center;">
+        <p>© 2024 Arbhi Catering Enterprise. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // API Base URL
+        const API_BASE_URL = 'https://web-production-4c9c0.up.railway.app/api';
+
+        // DOM Elements
+        const cateringForm = document.getElementById('catering-form');
+        const submitBtn = document.getElementById('submit-btn');
+        const successMessage = document.getElementById('success-message');
+        const mainContent = document.getElementById('main-content');
+        const errorMessage = document.getElementById('error-message');
+        const errorText = document.getElementById('error-text');
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🍽️ Catering page loaded');
+            
+            if (cateringForm) {
+                cateringForm.addEventListener('submit', submitCateringBooking);
+                console.log('✅ Catering form listener attached');
+                
+                // Set minimum date to today
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('date').min = today;
+            }
+        });
+
+        // Submit catering booking
+        async function submitCateringBooking(event) {
+            event.preventDefault(); // Prevent form from refreshing page
+            
+            console.log('📝 Submitting catering booking...');
+            
+            // Hide any previous error
+            errorMessage.classList.remove('show');
+            
+            // Show loading state
+            submitBtn.classList.add('loading');
+            submitBtn.disabled = true;
+            
+            // Get form values
+            const formData = {
+                customer_name: document.getElementById('name')?.value?.trim() || '',
+                contact_number: document.getElementById('phone')?.value?.trim() || '',
+                email: document.getElementById('email')?.value?.trim() || null,
+                event_date: document.getElementById('date')?.value || '',
+                event_time: document.getElementById('time')?.value || null,
+                guest_count: parseInt(document.getElementById('guests')?.value || '0'),
+                menu_package: document.getElementById('package')?.value || null,
+                special_requests: document.getElementById('requests')?.value?.trim() || null,
+                status: 'pending'
+            };
+            
+            console.log('📦 Form data:', formData);
+            
+            // Validate required fields
+            if (!formData.customer_name) {
+                showError('Please enter your name');
+                return;
+            }
+            
+            if (!formData.contact_number) {
+                showError('Please enter your phone number');
+                return;
+            }
+            
+            if (!formData.event_date) {
+                showError('Please select event date');
+                return;
+            }
+            
+            if (formData.guest_count < 10) {
+                showError('Minimum guests is 10');
+                return;
+            }
+            
+            try {
+                console.log('🌐 Sending to:', `${API_BASE_URL}/catering`);
+                
+                const response = await fetch(`${API_BASE_URL}/catering`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                console.log('✅ Server response:', result);
+                
+                if (response.ok) {
+                    // Show success message
+                    cateringForm.reset();
+                    mainContent.style.display = 'none';
+                    successMessage.classList.add('show');
+                    
+                    // Optional: Scroll to top
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else {
+                    showError(result.error || 'Failed to submit booking');
+                }
+            } catch (error) {
+                console.error('❌ Error submitting catering:', error);
+                showError('Network error. Please check if backend server is running on port 5000');
+            } finally {
+                // Remove loading state
+                submitBtn.classList.remove('loading');
+                submitBtn.disabled = false;
+            }
+        }
+
+        // Show error message
+        function showError(message) {
+            errorText.textContent = message;
+            errorMessage.classList.add('show');
+            
+            // Remove loading state
+            submitBtn.classList.remove('loading');
+            submitBtn.disabled = false;
+            
+            // Scroll to error
+            errorMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // Reset form and show main content
+        function resetForm() {
+            successMessage.classList.remove('show');
+            mainContent.style.display = 'grid';
+            cateringForm.reset();
+        }
+
+        // Load existing bookings (for testing)
+        async function loadCateringBookings() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/catering`);
+                const bookings = await response.json();
+                console.log('📋 Existing bookings:', bookings);
+                return bookings;
+            } catch (error) {
+                console.error('❌ Error loading bookings:', error);
+                return [];
+            }
+        }
+
+        // Optional: Test connection on page load
+        setTimeout(async () => {
+            try {
+                const response = await fetch(`${API_BASE_URL}/catering`);
+                if (response.ok) {
+                    console.log('✅ Backend connection successful');
+                }
+            } catch (error) {
+                console.warn('⚠️ Backend not reachable. Make sure server is running on port 5000');
+            }
+        }, 1000);
+    </script>
+
+    <!-- Remove this entire div and script -->
+<div id="chat-widget-container"></div>
+<script>
+    fetch('chat-widget.html')
+        .then(response => response.text())
+        .then(html => {
+            document.getElementById('chat-widget-container').innerHTML = html;
+        });
+</script>
+
+
+
+<!-- Add Font Awesome if not already present -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<!-- Chat Widget CSS -->
+<style>
+    /* Chat Widget Styles */
+    .chat-widget {
+        position: fixed;
+        bottom: 100px;
+        right: 30px;
+        width: 350px;
+        height: 500px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 30px rgba(0,0,0,0.2);
+        display: none;
+        flex-direction: column;
+        z-index: 2000;
+        overflow: hidden;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .chat-widget.open {
+        display: flex;
+    }
+
+    .chat-header {
+        background: linear-gradient(135deg, #541212 0%, #6B2D2D 100%);
+        color: white;
+        padding: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .chat-header-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .chat-header-left i {
+        font-size: 24px;
+        color: #8B9A46;
+    }
+
+    .chat-header-left h3 {
+        margin: 0;
+        font-size: 16px;
+    }
+
+    .chat-status {
+        background: #4caf50;
+        color: white;
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 11px;
+        margin-left: 10px;
+    }
+
+    .chat-close {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 24px;
+        cursor: pointer;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: background 0.3s;
+    }
+
+    .chat-close:hover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    .chat-messages {
+        flex: 1;
+        padding: 15px;
+        overflow-y: auto;
+        background: #f5f5f5;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .message {
+        max-width: 80%;
+        padding: 10px 15px;
+        border-radius: 15px;
+        word-wrap: break-word;
+        animation: fadeIn 0.3s;
+    }
+
+    .user-message {
+        background: #541212;
+        color: white;
+        align-self: flex-end;
+        border-bottom-right-radius: 5px;
+    }
+
+    .bot-message {
+        background: white;
+        color: #333;
+        align-self: flex-start;
+        border-bottom-left-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .message-time {
+        font-size: 10px;
+        opacity: 0.7;
+        margin-top: 5px;
+        text-align: right;
+    }
+
+    .typing-indicator {
+        display: flex;
+        gap: 5px;
+        padding: 10px 15px;
+        background: white;
+        border-radius: 15px;
+        width: fit-content;
+        align-self: flex-start;
+    }
+
+    .typing-indicator span {
+        width: 8px;
+        height: 8px;
+        background: #999;
+        border-radius: 50%;
+        animation: typing 1s infinite;
+    }
+
+    .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typing {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-5px); }
+    }
+
+    .chat-input {
+        padding: 15px;
+        background: white;
+        border-top: 1px solid #eee;
+        display: flex;
+        gap: 10px;
+    }
+
+    .chat-input input {
+        flex: 1;
+        padding: 10px;
+        border: 2px solid #e0e0e0;
+        border-radius: 25px;
+        outline: none;
+        font-size: 14px;
+    }
+
+    .chat-input input:focus {
+        border-color: #541212;
+    }
+
+    .chat-input button {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        background: #541212;
+        color: white;
+        border: none;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+
+    .chat-input button:hover {
+        background: #8B9A46;
+    }
+
+    .chat-input button:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+    }
+
+    .suggestions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 15px;
+        background: #f9f9f9;
+        border-top: 1px solid #eee;
+        max-height: 100px;
+        overflow-y: auto;
+    }
+
+    .suggestion-chip {
+        background: white;
+        border: 1px solid #541212;
+        color: #541212;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.3s;
+        white-space: nowrap;
+    }
+
+    .suggestion-chip:hover {
+        background: #541212;
+        color: white;
+    }
+
+    .chat-toggle {
+        position: fixed;
+        bottom: 30px;
+        left: 30px;
+        width: 65px;
+        height: 65px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #541212 0%, #6B2D2D 100%);
+        color: white;
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(84, 18, 18, 0.3);
+        z-index: 1500;
+        font-size: 24px;
+        transition: transform 0.3s;
+    }
+
+    .chat-toggle:hover {
+        transform: scale(1.1);
+    }
+
+    .cart-btn {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        z-index: 1500;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<!-- Chat Widget HTML -->
+<div class="chat-widget" id="chatWidget">
+    <div class="chat-header">
+        <div class="chat-header-left">
+            <i class="fas fa-robot"></i>
+            <h3>AI Assistant</h3>
+            <span class="chat-status">Online</span>
+        </div>
+        <button class="chat-close" onclick="closeChat()">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+    
+    <div class="chat-messages" id="chatMessages">
+        <div class="message bot-message">
+            👋 Hi! I'm your catering assistant. Ask me about:
+            <br>• Catering packages
+            <br>• Menu options
+            <br>• Pricing
+            <br>• Event planning
+            <br>• Special requirements
+            <div class="message-time">just now</div>
+        </div>
+    </div>
+    
+    <div class="suggestions" id="suggestions"></div>
+    
+    <div class="chat-input">
+        <input type="text" id="chatInput" placeholder="Ask about catering...">
+        <button id="sendButton"><i class="fas fa-paper-plane"></i></button>
+    </div>
+</div>
+
+<!-- Chat Toggle Button -->
+<button class="chat-toggle" id="chatToggle">
+    <i class="fas fa-comment"></i>
+</button>
+
+<!-- Chat Widget JavaScript -->
+<script>
+    (function() {
+        console.log("🤖 Catering chat widget initializing...");
+        
+        // Get elements
+        const chatToggle = document.getElementById('chatToggle');
+        const chatWidget = document.getElementById('chatWidget');
+        const chatClose = document.querySelector('.chat-close');
+        const sendButton = document.getElementById('sendButton');
+        const chatInput = document.getElementById('chatInput');
+        const chatMessages = document.getElementById('chatMessages');
+        const suggestionsDiv = document.getElementById('suggestions');
+        
+        if (!chatToggle || !chatWidget) {
+            console.error("❌ Chat elements not found!");
+            return;
+        }
+        
+        // Function to open chat
+        function openChat() {
+            chatWidget.classList.add('open');
+            chatToggle.innerHTML = '<i class="fas fa-times"></i>';
+            loadSuggestions();
+        }
+        
+        // Function to close chat
+        window.closeChat = function() {
+            chatWidget.classList.remove('open');
+            chatToggle.innerHTML = '<i class="fas fa-comment"></i>';
+        };
+        
+        // Toggle chat
+        chatToggle.onclick = function(e) {
+            e.preventDefault();
+            console.log("🖱️ Chat toggle clicked");
+            
+            if (chatWidget.classList.contains('open')) {
+                closeChat();
+            } else {
+                openChat();
+            }
+        };
+        
+        // Close with X button
+        if (chatClose) {
+            chatClose.onclick = function(e) {
+                e.preventDefault();
+                closeChat();
+            };
+        }
+        
+        // Load suggestions from backend
+        async function loadSuggestions() {
+            try {
+                console.log("📡 Loading suggestions...");
+                const response = await fetch('https://web-production-4c9c0.up.railway.app/api/chat/suggestions');
+                const data = await response.json();
+                
+                if (data.success && suggestionsDiv) {
+                    suggestionsDiv.innerHTML = '';
+                    // Catering-specific suggestions
+                    const cateringSuggestions = [
+                        "What catering packages do you have?",
+                        "How much for 50 guests?",
+                        "Do you have vegetarian options?",
+                        "Can you do wedding catering?",
+                        "What's included in premium package?"
+                    ];
+                    
+                    cateringSuggestions.forEach(suggestion => {
+                        const chip = document.createElement('span');
+                        chip.className = 'suggestion-chip';
+                        chip.textContent = suggestion;
+                        chip.onclick = () => {
+                            chatInput.value = suggestion;
+                            sendMessage();
+                        };
+                        suggestionsDiv.appendChild(chip);
+                    });
+                    console.log("✅ Suggestions loaded");
+                }
+            } catch (error) {
+                console.error("❌ Failed to load suggestions:", error);
+            }
+        }
+        
+        // Send message
+        async function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+            
+            console.log("📝 Sending message:", message);
+            
+            // Add user message
+            addMessage(message, 'user');
+            chatInput.value = '';
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            try {
+                const response = await fetch('https://web-production-4c9c0.up.railway.app/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ message })
+                });
+                
+                const data = await response.json();
+                console.log("✅ Response received:", data);
+                
+                // Remove typing indicator
+                removeTypingIndicator();
+                
+                if (data.success) {
+                    addMessage(data.message, 'bot');
+                } else {
+                    addMessage('Sorry, I had trouble understanding. Please try again.', 'bot');
+                }
+                
+            } catch (error) {
+                console.error("❌ Chat error:", error);
+                removeTypingIndicator();
+                addMessage('Connection error. Please check your internet and try again.', 'bot');
+            }
+        }
+        
+        // Add message to chat
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender === 'user' ? 'user-message' : 'bot-message'}`;
+            
+            const time = new Date();
+            const timeStr = time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            messageDiv.innerHTML = `${text}<div class="message-time">${timeStr}</div>`;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // Show typing indicator
+        function showTypingIndicator() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'typing-indicator';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = '<span></span><span></span><span></span>';
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // Remove typing indicator
+        function removeTypingIndicator() {
+            const typingDiv = document.getElementById('typingIndicator');
+            if (typingDiv) {
+                typingDiv.remove();
+            }
+        }
+        
+        // Send button click
+        if (sendButton) {
+            sendButton.onclick = sendMessage;
+        }
+        
+        // Enter key press
+        if (chatInput) {
+            chatInput.onkeypress = function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            };
+        }
+        
+        console.log("✅ Catering chat widget initialized successfully");
+    })();
+</script>
+
+
+
+
+
+<footer class="page-footer">
+        <div class="footer-content">
+            <div class="footer-links">
+
+                <a href="menu.html">
+                    <i class="fas fa-utensils"></i> Menu
+                </a>
+                <a href="track-order.html">
+                    <i class="fas fa-search"></i> Track Order
+                </a>
+                <a href="index.html" class="home-btn">
+                    <i class="fas fa-home"></i> Home
+                </a>
+                <a href="catering.html">
+                    <i class="fas fa-calendar-alt"></i> Catering
+                </a>
+                <a href="#" onclick="resetSession()">
+                    <i class="fas fa-refresh"></i> New Order
+                </a>
+            </div>
+            <div class="footer-copyright">
+                <i class="fas fa-qrcode"></i> DineQRve | Arbhi Catering
+                <br>© 2024 All Rights Reserved
+            </div>
+        </div>
+    </footer>
+
+    <script>
+    function resetSession() {
+        localStorage.removeItem('orderType');
+        localStorage.removeItem('tableNumber');
+        localStorage.removeItem('sessionTimestamp');
+        window.location.href = 'index.html';
+    }
+    </script>
+</body>
+</html>

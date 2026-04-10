@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DineQRve - Checkout</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .checkout-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+        .progress-bar::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #e0e0e0;
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+        .progress-step {
+            position: relative;
+            z-index: 2;
+            background: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            border: 2px solid #e0e0e0;
+            font-weight: 600;
+        }
+        .progress-step.active {
+            border-color: #1a237e;
+            color: #1a237e;
+            background: #e8eaf6;
+        }
+        .progress-step.completed {
+            border-color: #2e7d32;
+            color: #2e7d32;
+            background: #e8f5e9;
+        }
+        .order-summary {
+            background: #f5f5f5;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #ddd;
+        }
+        .item-name { flex: 2; }
+        .item-quantity { flex: 1; text-align: center; }
+        .item-price { flex: 1; text-align: right; font-weight: 600; }
+        .item-instructions {
+            font-size: 0.7rem;
+            color: #f57c00;
+            display: block;
+            margin-top: 4px;
+        }
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 2px solid #333;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #1a237e;
+        }
+        .customer-form { margin: 2rem 0; }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        .form-group input:focus {
+            border-color: #1a237e;
+            outline: none;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        .btn {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            text-decoration: none;
+        }
+        .btn-primary {
+            background: #1a237e;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #283593;
+        }
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+            border: 2px solid #ddd;
+        }
+        .table-info {
+            background: #e3f2fd;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        .time-prediction {
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: #e8f5e9;
+            border-radius: 12px;
+            border-left: 4px solid #2e7d32;
+        }
+        .time-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .time-card i {
+            font-size: 2rem;
+            color: #2e7d32;
+        }
+        .time-info {
+            flex: 1;
+        }
+        .time-label {
+            display: block;
+            font-size: 0.8rem;
+            color: #666;
+        }
+        .time-value {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+        .rush-warning {
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+            color: #f57c00;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        .order-type-selector {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .order-type-option {
+            flex: 1;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        .order-type-option.selected {
+            border-color: #1a237e;
+            background: #e8eaf6;
+        }
+        .order-type-option i {
+            font-size: 1.5rem;
+            color: #1a237e;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+        .order-type-option span {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+        .order-type-option small {
+            font-size: 0.7rem;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-qrcode"></i>
+                <h1>DineQRve</h1>
+            </div>
+            <p class="tagline">Secure Checkout</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="checkout-container">
+            <div class="progress-bar">
+                <span class="progress-step completed">1. Cart</span>
+                <span class="progress-step active">2. Checkout</span>
+                <span class="progress-step">3. Payment</span>
+                <span class="progress-step">4. Confirmation</span>
+            </div>
+
+            <h2 style="margin-bottom: 2rem;">Order Summary</h2>
+
+            <div class="order-summary" id="order-summary"></div>
+
+            <div class="customer-form">
+                <h3 style="margin-bottom: 1rem;">Contact Information</h3>
+                
+                <div class="form-group">
+                    <label for="name">Full Name *</label>
+                    <input type="text" id="name" placeholder="Enter your name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address (for receipt)</label>
+                    <input type="email" id="email" placeholder="your@email.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" placeholder="012-3456789">
+                </div>
+
+                <!-- Order Type Selection -->
+                <div class="form-group">
+                    <label>Order Type</label>
+                    <div class="order-type-selector">
+                        <div class="order-type-option selected" onclick="selectOrderType('dine_in')" id="option-dine_in">
+                            <i class="fas fa-table"></i>
+                            <span>Dine-in</span>
+                            <small>Eat at restaurant</small>
+                        </div>
+                        <div class="order-type-option" onclick="selectOrderType('takeaway')" id="option-takeaway">
+                            <i class="fas fa-box"></i>
+                            <span>Takeaway</span>
+                            <small>Pack to go</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table Info -->
+                <div class="table-info" id="table-info"></div>
+
+                <!-- AI Time Prediction -->
+                <div id="time-prediction" class="time-prediction" style="display: none;">
+                    <div class="time-card">
+                        <i class="fas fa-clock"></i>
+                        <div class="time-info">
+                            <span class="time-label">Estimated Preparation Time</span>
+                            <span class="time-value" id="estimated-time">-- minutes</span>
+                        </div>
+                        <div class="rush-warning" id="rush-warning" style="display: none;">
+                            <i class="fas fa-exclamation-triangle"></i> Currently busy - may take longer
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <a href="menu.html" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Menu
+                </a>
+                <button class="btn btn-primary" onclick="proceedToPayment()">
+                    Proceed to Payment <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="page-footer">
+        <div class="footer-content">
+            <div class="footer-links">
+                <a href="menu.html"><i class="fas fa-utensils"></i> Menu</a>
+                <a href="track-order.html"><i class="fas fa-search"></i> Track Order</a>
+                <a href="index.html" class="home-btn"><i class="fas fa-home"></i> Home</a>
+                <a href="catering.html"><i class="fas fa-calendar-alt"></i> Catering</a>
+                <a href="#" onclick="resetSession()"><i class="fas fa-refresh"></i> New Order</a>
+            </div>
+            <div class="footer-copyright">
+                <i class="fas fa-qrcode"></i> DineQRve | Arbhi Catering
+                <br>© 2024 All Rights Reserved
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const API_BASE_URL = 'https://web-production-4c9c0.up.railway.app/api';
+        let selectedOrderType = 'dine_in';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCheckoutSummary();
+            loadTimePrediction();
+        });
+
+        function loadCheckoutSummary() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const tableNumber = localStorage.getItem('tableNumber') || 'A1';
+            const customerName = localStorage.getItem('customerName') || 'Guest';
+            const customerEmail = localStorage.getItem('customerEmail') || '';
+            const customerPhone = localStorage.getItem('customerPhone') || '';
+            
+            console.log('📋 Loading checkout with cart:', cart);
+            
+            if (cart.length === 0) {
+                alert('Your cart is empty!');
+                window.location.href = 'menu.html';
+                return;
+            }
+
+            displayCheckoutSummary(cart, tableNumber, customerName, customerEmail, customerPhone);
+        }
+
+        function displayCheckoutSummary(cart, tableNumber, customerName, customerEmail, customerPhone) {
+            const summaryDiv = document.getElementById('order-summary');
+            const tableInfoDiv = document.getElementById('table-info');
+            
+            let subtotal = 0;
+            let itemsHtml = '';
+
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                subtotal += itemTotal;
+                
+                itemsHtml += `
+                    <div class="order-item">
+                        <div>
+                            <span class="item-name">${escapeHtml(item.name)}</span>
+                            ${item.instructions ? `<div class="item-instructions"><i class="fas fa-note"></i> ${escapeHtml(item.instructions)}</div>` : ''}
+                        </div>
+                        <span class="item-quantity">x${item.quantity}</span>
+                        <span class="item-price">RM ${itemTotal.toFixed(2)}</span>
+                    </div>
+                `;
+            });
+
+            const tax = subtotal * 0.06;
+            const total = subtotal + tax;
+
+            // Store total for payment page
+            localStorage.setItem('orderTotal', total.toString());
+
+            summaryDiv.innerHTML = `
+                <h4 style="margin-bottom: 1rem;">Items</h4>
+                ${itemsHtml}
+                <div style="margin-top: 1rem;">
+                    <div class="order-item">
+                        <span>Subtotal</span>
+                        <span></span>
+                        <span class="item-price">RM ${subtotal.toFixed(2)}</span>
+                    </div>
+                    <div class="order-item">
+                        <span>SST (6%)</span>
+                        <span></span>
+                        <span class="item-price">RM ${tax.toFixed(2)}</span>
+                    </div>
+                </div>
+                <div class="total-row">
+                    <span>Total</span>
+                    <span>RM ${total.toFixed(2)}</span>
+                </div>
+            `;
+
+            // Get actual table number from landing page
+            const actualTableNumber = localStorage.getItem('tableNumber') || tableNumber;
+            const orderType = localStorage.getItem('orderType') || 'dine_in';
+            
+            tableInfoDiv.innerHTML = `
+                <i class="fas fa-table"></i> Table: <strong>${escapeHtml(actualTableNumber)}</strong> | 
+                <i class="fas fa-user"></i> Customer: <strong>${escapeHtml(customerName)}</strong> |
+                <i class="fas ${orderType === 'takeaway' ? 'fa-box' : 'fa-utensils'}"></i> 
+                ${orderType === 'takeaway' ? 'Takeaway (Packaged)' : 'Dine-in (Plate)'}
+            `;
+
+            document.getElementById('name').value = customerName !== 'Guest' ? customerName : '';
+            document.getElementById('email').value = customerEmail;
+            document.getElementById('phone').value = customerPhone;
+        }
+
+function selectOrderType(type) {
+    document.getElementById('option-dine_in').classList.remove('selected');
+    document.getElementById('option-takeaway').classList.remove('selected');
+    document.getElementById(`option-${type}`).classList.add('selected');
+    
+    // Update display with actual table number
+    const tableNumber = localStorage.getItem('tableNumber') || 'A1';
+    const tableInfo = document.getElementById('table-info');
+    
+    if (type === 'dine_in') {
+        tableInfo.innerHTML = `<i class="fas fa-table"></i> Table: <strong>${tableNumber}</strong> | <i class="fas fa-utensils"></i> Dine-in (Plate)`;
+    } else {
+        tableInfo.innerHTML = `<i class="fas fa-box"></i> Table: <strong>${tableNumber}</strong> | <i class="fas fa-shopping-bag"></i> Takeaway (Packaged)`;
+    }
+}
+
+function proceedToPayment() {
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    
+    if (!name) {
+        alert('Please enter your name');
+        return;
+    }
+
+    // Save customer details
+    localStorage.setItem('customerName', name);
+    localStorage.setItem('customerEmail', email);
+    localStorage.setItem('customerPhone', phone);
+
+    // Get order type
+    let orderType = 'dine_in';
+    const selectedOption = document.querySelector('.order-type-option.selected');
+    if (selectedOption) {
+        orderType = selectedOption.id === 'option-takeaway' ? 'takeaway' : 'dine_in';
+    }
+    localStorage.setItem('orderType', orderType);
+    
+    // Get table number
+    const tableNumber = localStorage.getItem('tableNumber') || 'A1';
+    localStorage.setItem('tableNumberForOrder', tableNumber);
+    
+    // Get cart with instructions
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    
+    console.log('📦 Cart with instructions:', cart);
+    
+    if (cart.length === 0) {
+        alert('Your cart is empty!');
+        window.location.href = 'menu.html';
+        return;
+    }
+
+    // Calculate total
+    const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const tax = subtotal * 0.06;
+    const total = subtotal + tax;
+    localStorage.setItem('orderTotal', total.toString());
+
+    // Save cart with instructions for payment page
+    localStorage.setItem('cart', JSON.stringify(cart));
+
+    const btn = document.querySelector('.btn-primary');
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Redirecting...';
+    btn.disabled = true;
+    
+    window.location.href = 'payment.html';
+}
+
+        async function loadTimePrediction() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            if (cart.length === 0) return;
+            
+            const items = cart.map(item => ({
+                menu_item_id: item.id,
+                quantity: item.quantity
+            }));
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/ai-analytics/estimate-time`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ items })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    const timeDiv = document.getElementById('time-prediction');
+                    const timeValue = document.getElementById('estimated-time');
+                    const rushWarning = document.getElementById('rush-warning');
+                    
+                    timeValue.textContent = result.data.estimated_display;
+                    timeDiv.style.display = 'block';
+                    
+                    if (result.data.is_rush_hour || result.data.orders_ahead > 2) {
+                        rushWarning.style.display = 'flex';
+                    }
+                }
+            } catch (error) {
+                console.log('Time prediction not available:', error);
+            }
+        }
+
+        function resetSession() {
+            localStorage.removeItem('orderType');
+            localStorage.removeItem('tableNumber');
+            localStorage.removeItem('sessionTimestamp');
+            window.location.href = 'index.html';
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

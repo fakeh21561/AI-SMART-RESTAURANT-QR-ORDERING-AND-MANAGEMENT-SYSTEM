@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">    <meta http-equiv="Pragma" content="no-cache">   <meta http-equiv="Expires" content="0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DineQRve - Payment</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Keep your existing styles */
+        .payment-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+        .progress-bar::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #e0e0e0;
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+        .progress-step {
+            position: relative;
+            z-index: 2;
+            background: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            border: 2px solid #e0e0e0;
+            font-weight: 600;
+        }
+        .progress-step.completed {
+            border-color: #2e7d32;
+            color: #2e7d32;
+            background: #e8f5e9;
+        }
+        .progress-step.active {
+            border-color: #1a237e;
+            color: #1a237e;
+            background: #e8eaf6;
+        }
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+        .payment-method {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .payment-method:hover {
+            border-color: #1a237e;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .payment-method.selected {
+            border-color: #1a237e;
+            background: #e8eaf6;
+        }
+        .payment-method i {
+            font-size: 2.5rem;
+            color: #1a237e;
+            margin-bottom: 0.5rem;
+        }
+        .payment-method h3 {
+            margin: 0.5rem 0;
+            color: #333;
+        }
+        .payment-method p {
+            color: #666;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+        .payment-details {
+            background: #f5f5f5;
+            padding: 2rem;
+            border-radius: 10px;
+            margin: 2rem 0;
+            display: none;
+        }
+        .payment-details.show {
+            display: block;
+        }
+        .order-summary-small {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border: 1px solid #ddd;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+        }
+        .summary-row.total {
+            font-weight: bold;
+            font-size: 1.2rem;
+            border-top: 2px solid #333;
+            margin-top: 0.5rem;
+            padding-top: 0.5rem;
+        }
+        .btn {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background: #1a237e;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #283593;
+        }
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .btn-success {
+            background: #2e7d32;
+            color: white;
+        }
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #1a237e;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        .btn.loading .btn-text {
+            display: none;
+        }
+        .btn.loading .loading-spinner {
+            display: inline-block;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .back-link {
+            display: inline-block;
+            margin: 1rem 0;
+            color: #666;
+            text-decoration: none;
+        }
+        .back-link:hover {
+            color: #1a237e;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-qrcode"></i>
+                <h1>DineQRve</h1>
+            </div>
+            <p class="tagline">Choose Payment Method</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="payment-container">
+            <div class="progress-bar">
+                <span class="progress-step completed">1. Cart</span>
+                <span class="progress-step completed">2. Checkout</span>
+                <span class="progress-step active">3. Payment</span>
+                <span class="progress-step">4. Confirmation</span>
+            </div>
+
+            <h2 style="margin-bottom: 1rem;">Select Payment Method</h2>
+
+            <div class="payment-methods">
+                <div class="payment-method" onclick="selectMethod('fpx')" id="method-fpx">
+                    <div class="payment-method-icon">
+                        <i class="fas fa-university"></i>
+                    </div>
+                    <h3>FPX</h3>
+                    <p>Online Banking</p>
+                </div>
+                <div class="payment-method" onclick="selectMethod('tng')" id="method-tng">
+                    <div class="payment-method-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3>Touch 'n Go</h3>
+                    <p>eWallet</p>
+                </div>
+                <div class="payment-method" onclick="selectMethod('qr')" id="method-qr">
+                    <i class="fas fa-qrcode"></i>
+                    <h3>QR Pay</h3>
+                    <p>DuitNow QR</p>
+                </div>
+                <div class="payment-method" onclick="selectMethod('cash')" id="method-cash">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <h3>Cash</h3>
+                    <p>Pay at Counter</p>
+                </div>
+            </div>
+
+            <div id="payment-details" class="payment-details"></div>
+
+            <a href="checkout.html" class="back-link">
+                <i class="fas fa-arrow-left"></i> Back to Checkout
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'https://web-production-4c9c0.up.railway.app/api';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            if (cart.length === 0) {
+                window.location.href = 'menu.html';
+                return;
+            }
+        });
+function selectMethod(method) {
+    document.querySelectorAll('.payment-method').forEach(el => {
+        el.classList.remove('selected');
+    });
+    document.getElementById(`method-${method}`).classList.add('selected');
+    
+    const detailsDiv = document.getElementById('payment-details');
+    detailsDiv.classList.add('show');
+    
+    const orderTotal = parseFloat(localStorage.getItem('orderTotal')) || 0;
+    
+    if (method === 'fpx' || method === 'tng') {
+        // FPX and TNG go to ToyyibPay
+        detailsDiv.innerHTML = getToyyibPayForm(method);
+    } else if (method === 'qr') {
+        // Simple QR - just show QR code with confirmation
+        detailsDiv.innerHTML = `
+            <div style="text-align: center;">
+                <i class="fas fa-qrcode" style="font-size: 3rem; color: #1a237e; margin-bottom: 1rem;"></i>
+                <h3>QR Pay</h3>
+                <div class="order-summary-small">
+                    <div class="summary-row total">
+                        <span>Total:</span>
+                        <span>RM ${orderTotal.toFixed(2)}</span>
+                    </div>
+                </div>
+                <p>Please scan this QR code to pay:</p>
+                <div style="background: white; padding: 1rem; border-radius: 10px; display: inline-block;">
+                    <img src="images/your-qr-code.png" alt="QR Code" style="width: 200px; height: 200px;">
+                </div>
+                <div style="margin: 1.5rem 0;">
+                    <button class="btn btn-success" onclick="confirmQRPayment()" style="background: #2e7d32;">
+                        I've Made Payment
+                    </button>
+                    <button class="btn btn-secondary" onclick="cancelQRPayment()" style="margin-top: 0.5rem; background: #d32f2f; color: white;">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        `;
+    } else if (method === 'cash') {
+        // Simple Cash - direct order creation
+        detailsDiv.innerHTML = `
+            <div style="text-align: center;">
+                <i class="fas fa-money-bill-wave" style="font-size: 3rem; color: #1a237e; margin-bottom: 1rem;"></i>
+                <h3>Cash Payment</h3>
+                <div class="order-summary-small">
+                    <div class="summary-row total">
+                        <span>Total:</span>
+                        <span>RM ${orderTotal.toFixed(2)}</span>
+                    </div>
+                </div>
+                <p>Please pay this amount at the counter.</p>
+                <button class="btn btn-success" onclick="confirmCashPayment()" style="background: #2e7d32;">
+                    Place Order (Pay at Counter)
+                </button>
+            </div>
+        `;
+    }
+}
+
+function getToyyibPayForm(method) {
+    const methodName = method === 'fpx' ? 'FPX' : 'Touch \'n Go';
+    const methodIcon = method === 'fpx' ? 'fa-university' : 'fa-mobile-alt';
+    const orderTotal = parseFloat(localStorage.getItem('orderTotal')) || 0;
+    
+    return `
+        <div style="text-align: center;">
+            <i class="fas ${methodIcon}" style="font-size: 3rem; color: #1a237e; margin-bottom: 1rem;"></i>
+            <h3>Pay with ${methodName}</h3>
+            
+            <div class="order-summary-small">
+                <div class="summary-row total">
+                    <span>Total:</span>
+                    <span>RM ${orderTotal.toFixed(2)}</span>
+                </div>
+            </div>
+
+            <p style="color: #666; margin: 1rem 0;">
+                You will be redirected to ${methodName} secure payment page.
+            </p>
+
+            <button class="btn btn-primary" onclick="processToyyibPay('${method}')" id="pay-button">
+                <span class="btn-text">Pay RM ${orderTotal.toFixed(2)}</span>
+                <span class="loading-spinner"></span>
+            </button>
+        </div>
+    `;
+}
+
+
+
+
+
+
+
+async function processToyyibPay(method) {
+    const button = document.getElementById('pay-button');
+    button.classList.add('loading');
+    button.disabled = true;
+
+    try {
+        const cart = JSON.parse(localStorage.getItem('cart')) || [];
+        const customerName = localStorage.getItem('customerName') || 'Customer';
+        const email = localStorage.getItem('customerEmail') || '';
+        const phone = localStorage.getItem('customerPhone') || '';
+        const orderTotal = parseFloat(localStorage.getItem('orderTotal')) || 0;
+        const orderType = localStorage.getItem('orderType') || 'dine_in';
+        const tableNumber = localStorage.getItem('tableNumberForOrder') || localStorage.getItem('tableNumber') || 'A1';
+
+        console.log('📦 Sending to backend with instructions:', cart);
+
+        const tempRef = 'TEMP' + Date.now() + Math.floor(Math.random() * 1000);
+        
+        const paymentResponse = await fetch(`${API_BASE_URL}/payments/toyyibpay/create`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                order_id: tempRef,
+                customer_name: customerName,
+                customer_email: email,
+                customer_phone: phone,
+                amount: orderTotal,
+                order_type: orderType,
+                table_number: tableNumber,
+                cart: cart.map(item => ({
+                    id: item.id,
+                    name: item.name,
+                    price: item.price,
+                    quantity: item.quantity,
+                    instructions: item.instructions || ''   // ← INSTRUCTIONS HERE
+                }))
+            })
+        });
+
+        const paymentResult = await paymentResponse.json();
+
+        if (paymentResult.success) {
+            localStorage.setItem('billCode', paymentResult.bill_code);
+            window.location.href = paymentResult.payment_url;
+        } else {
+            throw new Error(paymentResult.error || 'Failed to create bill');
+        }
+
+    } catch (error) {
+        console.error('❌ Payment error:', error);
+        alert('Payment failed: ' + error.message);
+        button.classList.remove('loading');
+        button.disabled = false;
+    }
+}
+
+        function handleOfflinePayment(method) {
+            alert(`Please ${method === 'qr' ? 'scan and pay' : 'pay at counter'}. Your order will be created after payment confirmation.`);
+            window.location.href = 'menu.html';
+        }
+
+
+
+
+
+
+
+
+
+
+        // QR Payment confirmation
+async function confirmQRPayment() {
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    const customerName = localStorage.getItem('customerName') || 'Customer';
+    const email = localStorage.getItem('customerEmail') || '';
+    const phone = localStorage.getItem('customerPhone') || '';
+    const orderTotal = parseFloat(localStorage.getItem('orderTotal')) || 0;
+    const orderType = localStorage.getItem('orderType') || 'dine_in';
+    const tableNumber = localStorage.getItem('tableNumberForOrder') || localStorage.getItem('tableNumber') || 'A1';
+
+    if (cart.length === 0) {
+        alert('Your cart is empty!');
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/orders`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                table_number: tableNumber,
+                customer_name: customerName,
+                customer_email: email,
+                customer_phone: phone,
+                order_type: orderType,
+                payment_method: 'qr',
+                payment_status: 'pending',
+                items: cart.map(item => ({
+                    menu_item_id: item.id,
+                    quantity: item.quantity,
+                    special_instructions: item.instructions || ''
+                }))
+            })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            localStorage.removeItem('cart');
+            alert('✅ Order placed! Please show your payment confirmation to staff.');
+            window.location.href = `payment-success.html?order=${data.order_id}&amount=${orderTotal}&method=qr`;
+        } else {
+            alert('Failed to create order: ' + (data.error || 'Unknown error'));
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Network error. Please try again.');
+    }
+}
+
+function cancelQRPayment() {
+    if (confirm('Cancel this payment? You can try again later.')) {
+        // Just close the payment details
+        document.getElementById('payment-details').classList.remove('show');
+        document.querySelectorAll('.payment-method').forEach(el => {
+            el.classList.remove('selected');
+        });
+    }
+}
+
+// Cash Payment
+async function confirmCashPayment() {
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    const customerName = localStorage.getItem('customerName') || 'Customer';
+    const email = localStorage.getItem('customerEmail') || '';
+    const phone = localStorage.getItem('customerPhone') || '';
+    const orderTotal = parseFloat(localStorage.getItem('orderTotal')) || 0;
+    const orderType = localStorage.getItem('orderType') || 'dine_in';
+    const tableNumber = localStorage.getItem('tableNumberForOrder') || localStorage.getItem('tableNumber') || 'A1';
+
+    if (cart.length === 0) {
+        alert('Your cart is empty!');
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/orders`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                table_number: tableNumber,
+                customer_name: customerName,
+                customer_email: email,
+                customer_phone: phone,
+                order_type: orderType,
+                payment_method: 'cash',
+                payment_status: 'pending',
+                items: cart.map(item => ({
+                    menu_item_id: item.id,
+                    quantity: item.quantity,
+                    special_instructions: item.instructions || ''
+                }))
+            })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            localStorage.removeItem('cart');
+            alert('✅ Order placed! Please pay at the counter.');
+            window.location.href = `payment-success.html?order=${data.order_id}&amount=${orderTotal}&method=cash`;
+        } else {
+            alert('Failed to create order: ' + (data.error || 'Unknown error'));
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Network error. Please try again.');
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    </script>
+
+
+
+
+
+
+ <footer class="page-footer">
+        <div class="footer-content">
+            <div class="footer-links">
+
+                <a href="menu.html">
+                    <i class="fas fa-utensils"></i> Menu
+                </a>
+                <a href="track-order.html">
+                    <i class="fas fa-search"></i> Track Order
+                </a>
+                <a href="index.html" class="home-btn">
+                    <i class="fas fa-home"></i> Home
+                </a>
+                <a href="catering.html">
+                    <i class="fas fa-calendar-alt"></i> Catering
+                </a>
+                <a href="#" onclick="resetSession()">
+                    <i class="fas fa-refresh"></i> New Order
+                </a>
+            </div>
+            <div class="footer-copyright">
+                <i class="fas fa-qrcode"></i> DineQRve | Arbhi Catering
+                <br>© 2024 All Rights Reserved
+            </div>
+        </div>
+    </footer>
+
+    <script>
+    function resetSession() {
+        localStorage.removeItem('orderType');
+        localStorage.removeItem('tableNumber');
+        localStorage.removeItem('sessionTimestamp');
+        window.location.href = 'index.html';
+    }
+
+
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Payment - DineQRve</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: #f5f5f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .qr-payment-container {
+            max-width: 500px;
+            margin: 2rem auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .qr-header {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .qr-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        
+        .qr-header p {
+            margin: 0.5rem 0 0;
+            opacity: 0.9;
+        }
+        
+        .qr-content {
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .qr-code-box {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+        }
+        
+        .qr-code-box img {
+            width: 250px;
+            height: 250px;
+            object-fit: contain;
+        }
+        
+        .amount {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2e7d32;
+            margin: 1rem 0;
+        }
+        
+        .instructions {
+            background: #e3f2fd;
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+            text-align: left;
+        }
+        
+        .instructions h4 {
+            margin: 0 0 0.5rem;
+            color: #1a237e;
+        }
+        
+        .instructions ol {
+            margin: 0;
+            padding-left: 1.2rem;
+        }
+        
+        .instructions li {
+            margin: 0.5rem 0;
+            color: #555;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-paid {
+            background: #2e7d32;
+            color: white;
+        }
+        
+        .btn-paid:hover {
+            background: #1b5e20;
+            transform: translateY(-2px);
+        }
+        
+        .btn-cancel {
+            background: #d32f2f;
+            color: white;
+        }
+        
+        .btn-cancel:hover {
+            background: #b71c1c;
+            transform: translateY(-2px);
+        }
+        
+        .btn-back {
+            background: #666;
+            color: white;
+            margin-top: 1rem;
+        }
+        
+        .btn-back:hover {
+            background: #555;
+        }
+        
+        .timer {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #f57c00;
+        }
+        
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #1a237e;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-top: 1rem;
+            color: #666;
+            text-decoration: none;
+        }
+        
+        .back-link:hover {
+            color: #1a237e;
+        }
+    </style>
+</head>
+<body>
+    <div class="qr-payment-container">
+        <div class="qr-header">
+            <i class="fas fa-qrcode" style="font-size: 2rem; margin-bottom: 0.5rem;"></i>
+            <h1>QR Payment</h1>
+            <p>Scan to pay with DuitNow QR</p>
+        </div>
+        
+        <div class="qr-content">
+            <div class="qr-code-box">
+                <!-- Replace with your actual DuitNow QR code image -->
+                <img src="images/duitnow-qr.png" alt="DuitNow QR Code" id="qrImage">
+                <div class="amount" id="amountDisplay">RM 0.00</div>
+            </div>
+            
+            <div class="instructions">
+                <h4><i class="fas fa-info-circle"></i> How to Pay</h4>
+                <ol>
+                    <li>Open your banking app (TNG eWallet, Maybank, etc.)</li>
+                    <li>Scan the QR code above</li>
+                    <li>Enter the amount shown</li>
+                    <li>Complete the payment</li>
+                    <li>Click <strong>"I've Made Payment"</strong> below</li>
+                </ol>
+            </div>
+            
+            <div id="timerDisplay" class="timer">
+                <i class="fas fa-clock"></i> Please complete payment within <strong>15:00</strong>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn btn-paid" onclick="confirmPayment()">
+                    <i class="fas fa-check-circle"></i> I've Made Payment
+                </button>
+                <button class="btn btn-cancel" onclick="cancelPayment()">
+                    <i class="fas fa-times-circle"></i> I Didn't Pay
+                </button>
+            </div>
+            
+            <button class="btn btn-back" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i> Back to Payment Options
+            </button>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE_URL = 'https://web-production-4c9c0.up.railway.app/api';
+        let timerInterval;
+        let timeLeft = 900; // 15 minutes in seconds
+        
+        // Get order details from URL
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const amount = urlParams.get('amount');
+            
+            if (amount) {
+                document.getElementById('amountDisplay').textContent = `RM ${parseFloat(amount).toFixed(2)}`;
+            }
+            
+            startTimer();
+        });
+        
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById('timerDisplay').innerHTML = '<i class="fas fa-exclamation-triangle"></i> <strong>Payment session expired. Please try again.</strong>';
+                    document.querySelector('.btn-paid').disabled = true;
+                    document.querySelector('.btn-paid').style.opacity = '0.5';
+                } else {
+                    timeLeft--;
+                    const minutes = Math.floor(timeLeft / 60);
+                    const seconds = timeLeft % 60;
+                    document.getElementById('timerDisplay').innerHTML = `<i class="fas fa-clock"></i> Please complete payment within <strong>${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}</strong>`;
+                }
+            }, 1000);
+        }
+        
+        async function confirmPayment() {
+            if (timeLeft <= 0) {
+                alert('Payment session expired. Please go back and try again.');
+                return;
+            }
+            
+            // Show loading
+            const btn = document.querySelector('.btn-paid');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="loading-spinner"></span> Processing...';
+            btn.disabled = true;
+            
+            // Get order data from localStorage
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const customerName = localStorage.getItem('customerName') || 'Customer';
+            const email = localStorage.getItem('customerEmail') || '';
+            const phone = localStorage.getItem('customerPhone') || '';
+            const orderTotal = parseFloat(localStorage.getItem('orderTotal')) || 0;
+            const orderType = localStorage.getItem('orderType') || 'dine_in';
+            const tableNumber = localStorage.getItem('tableNumberForOrder') || localStorage.getItem('tableNumber') || 'A1';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/orders`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        table_number: tableNumber,
+                        customer_name: customerName,
+                        customer_email: email,
+                        customer_phone: phone,
+                        order_type: orderType,
+                        payment_method: 'qr',
+                        payment_status: 'pending', // Staff will verify
+                        items: cart.map(item => ({
+                            menu_item_id: item.id,
+                            quantity: item.quantity,
+                            special_instructions: item.instructions || ''
+                        }))
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Clear cart
+                    localStorage.removeItem('cart');
+                    clearInterval(timerInterval);
+                    
+                    // Show success and redirect
+                    alert('✅ Payment confirmation received!\n\nYour order has been placed. Please show your transaction to staff.');
+                    window.location.href = `payment-success.html?order=${data.order_id}&amount=${orderTotal}&method=qr`;
+                } else {
+                    alert('Failed to create order: ' + (data.error || 'Unknown error'));
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Network error. Please try again.');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+        
+        function cancelPayment() {
+            clearInterval(timerInterval);
+            
+            if (confirm('Are you sure you want to cancel this payment? You can try again later.')) {
+                // Clear any pending data
+                // Don't clear cart - keep it for retry
+                window.location.href = 'payment.html?cancelled=true';
+            }
+        }
+        
+        function goBack() {
+            clearInterval(timerInterval);
+            window.location.href = 'payment.html';
+        }
+    </script>
+</body>
+</html>

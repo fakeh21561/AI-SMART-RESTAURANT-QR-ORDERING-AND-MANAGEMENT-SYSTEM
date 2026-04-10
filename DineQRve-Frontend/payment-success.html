@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">    <meta http-equiv="Pragma" content="no-cache">    <meta http-equiv="Expires" content="0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Successful - DineQRve</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .success-container {
+            max-width: 600px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .success-icon {
+            font-size: 5rem;
+            color: #2e7d32;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            color: #2e7d32;
+            margin-bottom: 1rem;
+        }
+
+        .order-id-card {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 2rem 0;
+            box-shadow: 0 4px 15px rgba(26, 35, 126, 0.3);
+        }
+
+        .order-id-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 0.5rem;
+        }
+
+        .order-id-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            font-family: monospace;
+        }
+
+        .order-details {
+            background: #f5f5f5;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 1.5rem 0;
+            text-align: left;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .track-btn {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background: #1a237e;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            margin: 1rem 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .track-btn:hover {
+            background: #283593;
+            transform: translateY(-2px);
+        }
+
+        .track-btn i {
+            margin-right: 8px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #1a237e;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+            border: 2px solid #ddd;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .save-order {
+            margin: 1rem 0;
+            padding: 1rem;
+            background: #e8f5e9;
+            border-radius: 8px;
+            color: #2e7d32;
+        }
+
+        .save-order i {
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-qrcode"></i>
+                <h1>DineQRve</h1>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="success-container">
+            <i class="fas fa-check-circle success-icon"></i>
+            <h1>Payment Successful!</h1>
+            <p>Thank you for your order</p>
+
+            <!-- ORDER ID CARD - This is what customers need! -->
+            <div class="order-id-card">
+                <div class="order-id-label">Your Order ID</div>
+                <div class="order-id-number" id="orderId">#12345</div>
+                <p style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.9;">
+                    <i class="fas fa-info-circle"></i> 
+                    Save this ID to track your order
+                </p>
+            </div>
+
+            <!-- Order Details -->
+            <div class="order-details" id="orderDetails">
+                <!-- Will be populated by JavaScript -->
+            </div>
+
+            <!-- Track Order Button -->
+            <a href="track-order.html" class="track-btn" id="trackLink">
+                <i class="fas fa-search"></i> Track My Order
+            </a>
+
+            <!-- Save Order Info -->
+            <div class="save-order">
+                <i class="fas fa-camera"></i>
+                <strong>Tip:</strong> Screenshot this page to save your order ID
+            </div>
+
+            <div class="action-buttons">
+                <a href="menu.html" class="btn btn-primary">
+                    <i class="fas fa-utensils"></i> Order More
+                </a>
+                <a href="landing.html" class="btn btn-secondary">
+                    <i class="fas fa-home"></i> Home
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get order ID from URL or localStorage
+            const urlParams = new URLSearchParams(window.location.search);
+            let orderId = urlParams.get('order');
+            let amount = urlParams.get('amount') || '0.00';
+            let method = urlParams.get('method') || 'online';
+            
+            // If no orderId in URL, try to get from localStorage (fallback)
+            if (!orderId) {
+                orderId = localStorage.getItem('lastOrderId');
+            }
+            
+            if (orderId) {
+                // Display order ID
+                document.getElementById('orderId').textContent = `#${orderId}`;
+                
+                // Update track link with order ID
+                document.getElementById('trackLink').href = `track-order.html?id=${orderId}`;
+                
+                // Store in localStorage for backup
+                localStorage.setItem('lastOrderId', orderId);
+            }
+            
+            // Format payment method for display
+            let methodDisplay = '';
+            switch(method) {
+                case 'fpx': methodDisplay = 'FPX Online Banking'; break;
+                case 'tng': methodDisplay = 'Touch \'n Go eWallet'; break;
+                case 'qr': methodDisplay = 'QR Pay (DuitNow)'; break;
+                case 'cash': methodDisplay = 'Cash (Pay at Counter)'; break;
+                case 'card': methodDisplay = 'Credit Card'; break;
+                default: methodDisplay = 'Online Payment';
+            }
+            
+            // Display order details
+            const now = new Date();
+            document.getElementById('orderDetails').innerHTML = `
+                <div class="detail-row">
+                    <strong>Order ID:</strong>
+                    <span>#${orderId || 'N/A'}</span>
+                </div>
+                <div class="detail-row">
+                    <strong>Amount Paid:</strong>
+                    <span style="color: #2e7d32; font-weight: bold;">RM ${parseFloat(amount).toFixed(2)}</span>
+                </div>
+                <div class="detail-row">
+                    <strong>Payment Method:</strong>
+                    <span>${methodDisplay}</span>
+                </div>
+                <div class="detail-row">
+                    <strong>Date:</strong>
+                    <span>${now.toLocaleDateString()}</span>
+                </div>
+                <div class="detail-row">
+                    <strong>Time:</strong>
+                    <span>${now.toLocaleTimeString()}</span>
+                </div>
+                <div class="detail-row">
+                    <strong>Status:</strong>
+                    <span style="color: #2e7d32;">✓ Paid</span>
+                </div>
+            `;
+
+            // Clear cart
+            localStorage.removeItem('cart');
+        });
+    </script>
+
+    
+</body>
+</html>

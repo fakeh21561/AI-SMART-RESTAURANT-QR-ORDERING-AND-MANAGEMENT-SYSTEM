@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DineQRve - Digital Menu & Ordering</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<script>
+    console.log('=== MENU PAGE LOADED ===');
+    
+    const orderType = localStorage.getItem('orderType');
+    const tableNumber = localStorage.getItem('tableNumber');
+    
+    console.log('1. orderType from storage:', orderType);
+    console.log('2. tableNumber from storage:', tableNumber);
+    
+    // Check if we have the data - redirect if missing
+    if (!orderType || !tableNumber) {
+        console.log('❌ Missing data! Redirecting to landing');
+        alert('Please select your table first.');
+        window.location.href = 'landing.html';
+    } else if (orderType !== 'dine_in') {
+        console.log('❌ Wrong orderType:', orderType);
+        alert('Invalid order type. Returning to main menu.');
+        window.location.href = 'landing.html';
+    } else {
+        console.log('✅ All good! Staying on menu page');
+    }
+</script>
+
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-qrcode"></i>
+                <h1>DineQRve</h1>
+            </div>
+            <p class="tagline">Scan. Order. Enjoy. Contactless Dining</p>
+        </div>
+    </header>
+
+    <!-- Table Info Banner -->
+    <div class="table-banner" id="table-banner">
+        <span>
+            <i class="fas fa-table"></i> Table: <span id="current-table"></span>
+            | <i class="fas fa-user"></i> Order Type: Dine-In
+        </span>
+        <button onclick="changeTable()">
+            <i class="fas fa-exchange-alt"></i> Change
+        </button>
+    </div>
+
+    <!-- Main Content -->
+    <main class="container">
+        <section class="hero" style="background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('images/background.jpg');">
+            <div class="hero-content">
+                <h1 class="hero-title">Arbhi Catering</h1>
+                <p class="hero-subtitle" style="color: #ffffff;">Masakan Malaysia • Pesan Digital • Hidangan Segera</p>
+                
+                <div class="hero-features">
+                    <div class="feature-item">
+                        <i class="fas fa-utensils"></i>
+                        <span>Resipi Tradisional</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-leaf"></i>
+                        <span>100% Halal</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-clock"></i>
+                        <span>Servis Pantas</span>
+                    </div>
+                </div>
+
+                <div class="qr-container">
+                    <div class="qr-code-modern">
+                        <i class="fas fa-qrcode"></i>
+                    </div>
+                    <p style="color: #ffffff;">Imbas kod QR untuk pesan terus dari meja anda</p>
+                </div>
+
+                <a href="track-order.html" class="hero-track-btn">
+                    <i class="fas fa-search"></i> Track Your Order
+                </a>
+                
+                <a href="#menu" class="hero-cta">Lihat Menu <i class="fas fa-arrow-down"></i></a>
+            </div>
+        </section>
+
+        <!-- Menu Categories -->
+        <section class="categories">
+            <h2><i class="fas fa-utensils"></i> Our Menu</h2>
+            <div class="category-filter">
+                <button class="filter-btn active" data-category="all">All</button>
+                <button class="filter-btn" data-category="Main Course">Main Course</button>
+                <button class="filter-btn" data-category="Appetizer">Appetizers</button>
+                <button class="filter-btn" data-category="Beverage">Beverages</button>
+                <button class="filter-btn" data-category="Dessert">Desserts</button>
+            </div>
+        </section>
+
+        <!-- Menu Items Container -->
+        <section class="menu-container">
+            <div id="menu-items" class="menu-grid">
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading menu...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cart Sidebar -->
+        <div class="cart-overlay" id="cart-overlay"></div>
+        <aside class="cart-sidebar" id="cart-sidebar">
+            <div class="cart-header">
+                <h3><i class="fas fa-shopping-cart"></i> Your Order</h3>
+                <button class="close-cart" id="close-cart">&times;</button>
+            </div>
+            <div class="cart-items" id="cart-items">
+                <p class="empty-cart">Your cart is empty</p>
+            </div>
+            <div class="cart-footer">
+                <div class="cart-total">
+                    <span>Total:</span>
+                    <span id="cart-total">RM 0.00</span>
+                </div>
+                <button class="checkout-btn" id="checkout-btn" onclick="goToCheckout()">
+                    <i class="fas fa-credit-card"></i> Proceed to Checkout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Cart Button -->
+        <button class="cart-btn" id="cart-btn">
+            <i class="fas fa-shopping-cart"></i>
+            <span class="cart-count" id="cart-count">0</span>
+        </button>
+
+        <!-- Order Modal -->
+        <div class="modal-overlay" id="order-modal">
+            <div class="modal">
+                <h3><i class="fas fa-check-circle"></i> Order Placed Successfully!</h3>
+                <p id="order-message">Your order has been received</p>
+                <div class="order-details" id="order-details"></div>
+                <button class="close-modal" id="close-modal">Continue Browsing</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="script.js"></script>
+
+    <script>
+        // Display table number after page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            const tableNumber = localStorage.getItem('tableNumber');
+            const tableElement = document.getElementById('current-table');
+            if (tableElement && tableNumber) {
+                tableElement.textContent = tableNumber;
+            }
+            
+            // Load menu items
+            if (typeof loadMenuItems === 'function') {
+                loadMenuItems();
+            }
+            
+            // Load AI recommendations
+            if (typeof loadPopularItems === 'function') {
+                loadPopularItems();
+            }
+        });
+        
+        function changeTable() {
+            if (confirm('Return to table selection? Your cart will be cleared.')) {
+                localStorage.clear();
+                window.location.href = 'landing.html';
+            }
+        }
+        
+        function goToCheckout() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            if (cart.length === 0) {
+                alert('Your cart is empty!');
+                return;
+            }
+            window.location.href = 'checkout.html';
+        }
+        
+        function resetSession() {
+            localStorage.clear();
+            window.location.href = 'landing.html';
+        }
+    </script>
+
+
+
+    <!-- Footer -->
+    <footer class="page-footer">
+        <div class="footer-content">
+            <div class="footer-links">
+                <a href="menu.html"><i class="fas fa-utensils"></i> Menu</a>
+                <a href="track-order.html"><i class="fas fa-search"></i> Track Order</a>
+                <a href="index.html" class="home-btn"><i class="fas fa-home"></i> Home</a>
+                <a href="catering.html"><i class="fas fa-calendar-alt"></i> Catering</a>
+                <a href="#" onclick="resetSession()"><i class="fas fa-refresh"></i> New Order</a>
+            </div>
+            <div class="footer-copyright">
+                <i class="fas fa-qrcode"></i> DineQRve | Arbhi Catering
+                <br>© 2024 All Rights Reserved
+            </div>
+        </div>
+    </footer>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ <!-- Direct Chat Widget (Working from catering.html) -->
+<style>
+    .chat-widget {
+        position: fixed;
+        bottom: 100px;
+        right: 30px;
+        width: 350px;
+        height: 500px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 30px rgba(0,0,0,0.2);
+        display: none;
+        flex-direction: column;
+        z-index: 2000;
+        overflow: hidden;
+    }
+    .chat-widget.open { display: flex; }
+    .chat-header {
+        background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+        color: white;
+        padding: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .chat-header-left { display: flex; align-items: center; gap: 10px; }
+    .chat-header-left i { font-size: 24px; }
+    .chat-header-left h3 { margin: 0; font-size: 16px; }
+    .chat-status { background: #4caf50; padding: 3px 8px; border-radius: 12px; font-size: 11px; margin-left: 10px; }
+    .chat-close { background: none; border: none; color: white; font-size: 24px; cursor: pointer; width: 30px; height: 30px; border-radius: 50%; }
+    .chat-close:hover { background: rgba(255,255,255,0.2); }
+    .chat-messages { flex: 1; padding: 15px; overflow-y: auto; background: #f5f5f5; display: flex; flex-direction: column; gap: 10px; }
+    .message { max-width: 80%; padding: 10px 15px; border-radius: 15px; }
+    .user-message { background: #1a237e; color: white; align-self: flex-end; }
+    .bot-message { background: white; color: #333; align-self: flex-start; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .message-time { font-size: 10px; opacity: 0.7; margin-top: 5px; text-align: right; }
+    .typing-indicator { display: flex; gap: 5px; padding: 10px 15px; background: white; border-radius: 15px; width: fit-content; align-self: flex-start; }
+    .typing-indicator span { width: 8px; height: 8px; background: #999; border-radius: 50%; animation: typing 1s infinite; }
+    .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typing { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    .chat-input { padding: 15px; background: white; border-top: 1px solid #eee; display: flex; gap: 10px; }
+    .chat-input input { flex: 1; padding: 10px; border: 2px solid #e0e0e0; border-radius: 25px; outline: none; }
+    .chat-input input:focus { border-color: #1a237e; }
+    .chat-input button { width: 45px; height: 45px; border-radius: 50%; background: #1a237e; color: white; border: none; cursor: pointer; }
+    .suggestions { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 15px; background: #f9f9f9; border-top: 1px solid #eee; max-height: 100px; overflow-y: auto; }
+    .suggestion-chip { background: white; border: 1px solid #1a237e; color: #1a237e; padding: 5px 12px; border-radius: 20px; font-size: 12px; cursor: pointer; }
+    .suggestion-chip:hover { background: #1a237e; color: white; }
+    .chat-toggle { position: fixed; bottom: 30px; left: 30px; width: 65px; height: 65px; border-radius: 50%; background: linear-gradient(135deg, #1a237e 0%, #283593 100%); color: white; border: none; cursor: pointer; z-index: 1500; font-size: 24px; }
+    .cart-btn { position: fixed; bottom: 30px; right: 30px; z-index: 1500; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+<div class="chat-widget" id="chatWidget">
+    <div class="chat-header">
+        <div class="chat-header-left">
+            <i class="fas fa-robot"></i>
+            <h3>AI Assistant</h3>
+            <span class="chat-status">Online</span>
+        </div>
+        <button class="chat-close" onclick="closeChat()">&times;</button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+        <div class="message bot-message">
+            👋 Hi! I'm your AI assistant. Ask me about:
+            <br>• Menu & prices
+            <br>• Opening hours
+            <br>• Location
+            <br>• Halal status
+            <br>• Catering services
+            <div class="message-time">just now</div>
+        </div>
+    </div>
+    <div class="suggestions" id="suggestions"></div>
+    <div class="chat-input">
+        <input type="text" id="chatInput" placeholder="Type your question...">
+        <button id="sendButton"><i class="fas fa-paper-plane"></i></button>
+    </div>
+</div>
+
+<button class="chat-toggle" id="chatToggle">
+    <i class="fas fa-comment"></i>
+</button>
+
+<script>
+    (function() {
+        console.log("🤖 Chat widget initializing...");
+        
+        const chatToggle = document.getElementById('chatToggle');
+        const chatWidget = document.getElementById('chatWidget');
+        const sendButton = document.getElementById('sendButton');
+        const chatInput = document.getElementById('chatInput');
+        const chatMessages = document.getElementById('chatMessages');
+        const suggestionsDiv = document.getElementById('suggestions');
+        
+        if (!chatToggle || !chatWidget) {
+            console.error("❌ Chat elements not found!");
+            return;
+        }
+        
+        function openChat() {
+            chatWidget.classList.add('open');
+            chatToggle.innerHTML = '<i class="fas fa-times"></i>';
+            loadSuggestions();
+        }
+        
+        window.closeChat = function() {
+            chatWidget.classList.remove('open');
+            chatToggle.innerHTML = '<i class="fas fa-comment"></i>';
+        };
+        
+        chatToggle.onclick = function(e) {
+            e.preventDefault();
+            console.log("🖱️ Chat toggle clicked");
+            if (chatWidget.classList.contains('open')) {
+                closeChat();
+            } else {
+                openChat();
+            }
+        };
+        
+        async function loadSuggestions() {
+            try {
+                const response = await fetch('https://web-production-4c9c0.up.railway.app/api/chat/suggestions');
+                const data = await response.json();
+                if (data.success && suggestionsDiv) {
+                    suggestionsDiv.innerHTML = '';
+                    data.suggestions.forEach(suggestion => {
+                        const chip = document.createElement('span');
+                        chip.className = 'suggestion-chip';
+                        chip.textContent = suggestion;
+                        chip.onclick = () => {
+                            chatInput.value = suggestion;
+                            sendMessage();
+                        };
+                        suggestionsDiv.appendChild(chip);
+                    });
+                }
+            } catch (error) {
+                console.error("Failed to load suggestions:", error);
+            }
+        }
+        
+        async function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+            addMessage(message, 'user');
+            chatInput.value = '';
+            showTypingIndicator();
+            try {
+                const response = await fetch('https://web-production-4c9c0.up.railway.app/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message })
+                });
+                const data = await response.json();
+                removeTypingIndicator();
+                addMessage(data.message, 'bot');
+            } catch (error) {
+                removeTypingIndicator();
+                addMessage('Connection error. Please try again.', 'bot');
+            }
+        }
+        
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender === 'user' ? 'user-message' : 'bot-message'}`;
+            const time = new Date();
+            const timeStr = time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            messageDiv.innerHTML = `${text}<div class="message-time">${timeStr}</div>`;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        function showTypingIndicator() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'typing-indicator';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = '<span></span><span></span><span></span>';
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        function removeTypingIndicator() {
+            const typingDiv = document.getElementById('typingIndicator');
+            if (typingDiv) typingDiv.remove();
+        }
+        
+        if (sendButton) sendButton.onclick = sendMessage;
+        if (chatInput) chatInput.onkeypress = function(e) { if (e.key === 'Enter') sendMessage(); };
+        
+        console.log("✅ Chat widget ready!");
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DineQRve - Order Type</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Your existing styles - keep them */
+        .landing-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(135deg, #F8EDE3 0%, #FDF8F2 100%);
+        }
+        .landing-header {
+            padding: 2rem;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            border-bottom: 3px solid #8B9A46;
+        }
+        .logo-large {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 1rem;
+        }
+        .logo-large i {
+            font-size: 4rem;
+            color: #541212;
+        }
+        .logo-large h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: #541212;
+        }
+        .tagline-large {
+            font-size: 1.3rem;
+            color: #5C4033;
+            margin-bottom: 2rem;
+        }
+        .landing-main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        .selection-card {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(139, 154, 70, 0.15);
+            text-align: center;
+        }
+        .selection-card h2 {
+            color: #541212;
+            margin-bottom: 0.5rem;
+            font-size: 2.2rem;
+        }
+        .option-card {
+            background: white;
+            border: 2px solid #E8D9CD;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .option-card:hover {
+            transform: translateY(-5px);
+            border-color: #541212;
+            box-shadow: 0 10px 30px rgba(84, 18, 18, 0.1);
+        }
+        .option-card.selected {
+            border-color: #541212;
+            background: #FFF5EB;
+        }
+        .option-icon {
+            font-size: 3rem;
+            color: #8B9A46;
+            margin-bottom: 1rem;
+        }
+        .option-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #541212;
+            margin-bottom: 0.5rem;
+        }
+        .option-desc {
+            color: #5C4033;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+        .table-input {
+            padding: 1rem;
+            width: 100%;
+            border: 2px solid #E8D9CD;
+            border-radius: 10px;
+            font-size: 1rem;
+            text-align: center;
+            display: none;
+            margin-top: 1rem;
+        }
+        .table-input:focus {
+            border-color: #8B9A46;
+            outline: none;
+        }
+        .proceed-btn {
+            background: linear-gradient(135deg, #541212 0%, #6B2D2D 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 2rem;
+            width: 100%;
+        }
+        .proceed-btn:hover {
+            background: linear-gradient(135deg, #8B9A46 0%, #6B7A35 100%);
+        }
+        .proceed-btn:disabled {
+            background: #D9CEC3;
+            cursor: not-allowed;
+        }
+        .restaurant-info {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px dashed #E8D9CD;
+            color: #5C4033;
+        }
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: #5C4033;
+            border-top: 1px solid #E8D9CD;
+        }
+    </style>
+</head>
+<body>
+    <div class="landing-container">
+        <header class="landing-header">
+            <div class="logo-large">
+                <i class="fas fa-qrcode"></i>
+                <h1>DineQRve</h1>
+            </div>
+            <p class="tagline-large">Scan. Order. Enjoy. Contactless Dining Experience</p>
+        </header>
+
+        <main class="landing-main">
+            <div class="selection-card">
+                <h2>Welcome!</h2>
+                <p>Choose how you'd like to enjoy your meal</p>
+
+                <div class="option-card" id="dinein-option" onclick="selectOption('dinein')">
+                    <div class="option-icon">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <div class="option-title">Dine In</div>
+                    <div class="option-desc">
+                        Enjoy your meal at our restaurant. Comfortable and family-friendly.
+                    </div>
+                    <div class="table-input-container">
+                        <input type="text" class="table-input" id="table-number" placeholder="Enter your table number (e.g., A1, B5)">
+                    </div>
+                </div>
+
+                <div class="option-card" id="catering-option" onclick="selectOption('catering')">
+                    <div class="option-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="option-title">Catering Service</div>
+                    <div class="option-desc">
+                        Book catering for events, parties, meetings, or special occasions.
+                    </div>
+                </div>
+
+                <button class="proceed-btn" id="proceed-btn" onclick="proceedToOrder()" disabled>
+                    <i class="fas fa-arrow-right"></i> Continue
+                </button>
+
+                <div class="restaurant-info">
+                    <h3><i class="fas fa-info-circle"></i> Arbhi Catering</h3>
+                    <p><i class="fas fa-map-marker-alt"></i> Keramat, Kuala Lumpur</p>
+                    <p><i class="fas fa-clock"></i> 10 AM - 5 PM (Daily)</p>
+                    <p><i class="fas fa-phone-alt"></i> +60 11-2368 2019</p>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>© 2024 DineQRve | University Poly-Tech Malaysia FYP</p>
+            <p>Fakeh Ikwan Hakim | AM2408016617</p>
+        </footer>
+    </div>
+
+    <script>
+        let selectedOption = null;
+        let tableNumber = '';
+
+        function selectOption(option) {
+            selectedOption = option;
+            
+            document.getElementById('dinein-option').classList.remove('selected');
+            document.getElementById('catering-option').classList.remove('selected');
+            document.getElementById(option + '-option').classList.add('selected');
+            
+            const tableInput = document.getElementById('table-number');
+            if (option === 'dinein') {
+                tableInput.style.display = 'block';
+                tableInput.focus();
+            } else {
+                tableInput.style.display = 'none';
+                tableNumber = '';
+            }
+            
+            updateProceedButton();
+        }
+
+        document.getElementById('table-number').addEventListener('input', function(e) {
+            tableNumber = e.target.value.trim();
+            updateProceedButton();
+        });
+
+        function updateProceedButton() {
+            const proceedBtn = document.getElementById('proceed-btn');
+            
+            if (selectedOption === 'dinein') {
+                proceedBtn.disabled = !tableNumber;
+                proceedBtn.innerHTML = `<i class="fas fa-utensils"></i> Continue (Table ${tableNumber})`;
+            } else if (selectedOption === 'catering') {
+                proceedBtn.disabled = false;
+                proceedBtn.innerHTML = `<i class="fas fa-calendar-alt"></i> Book Catering`;
+            } else {
+                proceedBtn.disabled = true;
+                proceedBtn.innerHTML = `<i class="fas fa-arrow-right"></i> Continue`;
+            }
+        }
+
+        function proceedToOrder() {
+            if (selectedOption === 'dinein') {
+                if (!tableNumber) {
+                    alert('Please enter your table number');
+                    return;
+                }
+                
+                console.log('=== SAVING TO LOCALSTORAGE ===');
+                console.log('Table Number:', tableNumber);
+                
+                // Clear any existing data first
+                localStorage.clear();
+                
+                // Save new data
+                localStorage.setItem('tableNumber', tableNumber);
+                localStorage.setItem('orderType', 'dine_in');
+                
+                console.log('Saved - tableNumber:', localStorage.getItem('tableNumber'));
+                console.log('Saved - orderType:', localStorage.getItem('orderType'));
+                
+                // Verify before redirect
+                if (localStorage.getItem('tableNumber') === tableNumber && localStorage.getItem('orderType') === 'dine_in') {
+                    alert(`Table ${tableNumber} saved! Redirecting to menu...`);
+                    window.location.href = 'menu.html';
+                } else {
+                    alert('Error saving data. Please try again.');
+                }
+                
+            } else if (selectedOption === 'catering') {
+                localStorage.clear();
+                localStorage.setItem('orderType', 'catering');
+                window.location.href = 'catering.html';
+            }
+        }
+
+        // Auto-select if returning
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedType = localStorage.getItem('orderType');
+            console.log('On load - savedType:', savedType);
+            
+            if (savedType === 'dine_in') {
+                selectOption('dinein');
+                const savedTable = localStorage.getItem('tableNumber');
+                if (savedTable) {
+                    document.getElementById('table-number').value = savedTable;
+                    tableNumber = savedTable;
+                    updateProceedButton();
+                }
+            } else if (savedType === 'catering') {
+                selectOption('catering');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">    <meta http-equiv="Pragma" content="no-cache">   <meta http-equiv="Expires" content="0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Your Order - Arbhi Catering</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .tracking-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .tracking-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .tracking-header h1 {
+            color: #1a237e;
+            font-size: 2rem;
+        }
+
+        /* Search Form */
+        .search-form {
+            background: #f5f5f5;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            display: flex;
+            gap: 10px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .form-group input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .form-group button {
+            padding: 12px 30px;
+            background: #1a237e;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* Order Card */
+        .order-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        /* Status Timeline */
+        .status-timeline {
+            display: flex;
+            justify-content: space-between;
+            margin: 2rem 0;
+            position: relative;
+        }
+
+        .status-timeline::before {
+            content: '';
+            position: absolute;
+            top: 25px;
+            left: 60px;
+            right: 60px;
+            height: 3px;
+            background: #e0e0e0;
+            z-index: 1;
+        }
+
+        .status-step {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            flex: 1;
+        }
+
+        .status-icon {
+            width: 50px;
+            height: 50px;
+            background: white;
+            border: 3px solid #e0e0e0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-size: 1.3rem;
+            color: #999;
+        }
+
+        .status-step.completed .status-icon {
+            background: #4caf50;
+            border-color: #4caf50;
+            color: white;
+        }
+
+        .status-step.active .status-icon {
+            border-color: #ff9800;
+            color: #ff9800;
+        }
+
+        .status-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .status-step.completed .status-label {
+            color: #4caf50;
+        }
+
+        .status-step.active .status-label {
+            color: #ff9800;
+        }
+
+        /* Countdown Timer */
+        .countdown-card {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            margin: 1.5rem 0;
+        }
+
+        .countdown-label {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-bottom: 0.5rem;
+        }
+
+        .countdown-value {
+            font-size: 3rem;
+            font-weight: bold;
+            font-family: monospace;
+            letter-spacing: 2px;
+        }
+
+        .countdown-message {
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .ready-message {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            margin: 1.5rem 0;
+        }
+
+        .ready-message i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .order-details {
+            background: #f5f5f5;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 1.5rem 0;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #d32f2f;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .countdown-value.pulse {
+            animation: pulse 0.5s ease;
+        }
+
+
+
+
+        /* Cancelled Order Styles */
+.cancelled-container {
+    background: #ffebee;
+    border-radius: 15px;
+    padding: 2rem;
+    text-align: center;
+    margin: 1.5rem 0;
+    border: 1px solid #d32f2f;
+}
+
+.cancelled-icon {
+    font-size: 3rem;
+    color: #d32f2f;
+    margin-bottom: 1rem;
+}
+
+.cancelled-icon i {
+    animation: shake 0.5s ease;
+}
+
+.cancelled-message h3 {
+    color: #d32f2f;
+    margin-bottom: 0.5rem;
+}
+
+.cancelled-message p {
+    color: #666;
+}
+
+@keyframes shake {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-10deg); }
+    75% { transform: rotate(10deg); }
+}
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-qrcode"></i>
+                <h1 href="menu.html">DineQRve</h1>
+            </div>
+            <p class="tagline">Track Your Order</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <a href="menu.html" class="back-link">
+            <i class="fas fa-arrow-left"></i> Back to Menu
+        </a>
+
+        <div class="tracking-container">
+            <div class="tracking-header">
+                <h1><i class="fas fa-search"></i> Track Your Order</h1>
+                <p>Enter your order ID to see real-time status</p>
+            </div>
+
+            <!-- Search Form -->
+            <div class="search-form">
+                <div class="form-group">
+                    <input type="text" id="orderIdInput" placeholder="e.g., 12345">
+                    <button id="trackBtn" onclick="trackOrder()">
+                        <i class="fas fa-search"></i> Track
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading -->
+            <div id="loading" class="loading hidden">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Loading your order...</p>
+            </div>
+
+            <!-- Error Message -->
+            <div id="errorMessage" class="error-message hidden"></div>
+
+            <!-- Order Details -->
+            <div id="orderDetails" class="hidden"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'https://web-production-4c9c0.up.railway.app/api';
+        let countdownInterval = null;
+        let currentOrderId = null;
+
+        // Auto-load from URL if present
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const orderId = urlParams.get('id');
+            if (orderId) {
+                document.getElementById('orderIdInput').value = orderId;
+                trackOrder();
+            }
+        });
+
+        async function trackOrder() {
+            const orderId = document.getElementById('orderIdInput').value.trim();
+            if (!orderId) {
+                showError('Please enter an order ID');
+                return;
+            }
+
+            // Clear existing interval
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+            }
+
+            currentOrderId = orderId;
+
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('errorMessage').classList.add('hidden');
+            document.getElementById('orderDetails').classList.add('hidden');
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/orders/track/${orderId}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    displayOrder(result.data);
+                    startLiveTracking(orderId);
+                } else {
+                    showError('Order not found. Please check the ID and try again.');
+                }
+            } catch (error) {
+                console.error('Track error:', error);
+                showError('Failed to connect. Please try again later.');
+            } finally {
+                document.getElementById('loading').classList.add('hidden');
+            }
+        }
+
+function displayOrder(order) {
+    const container = document.getElementById('orderDetails');
+    
+    const orderDate = new Date(order.created_at);
+    const formattedDate = orderDate.toLocaleDateString('en-MY', {
+        day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+    });
+
+    // Generate items HTML
+    const itemsHtml = order.items.map(item => `
+        <div class="detail-row">
+            <span>${item.name} x${item.quantity}</span>
+            <span>RM ${(item.price * item.quantity).toFixed(2)}</span>
+        </div>
+    `).join('');
+
+    // Generate status section based on order status
+    let statusHtml = '';
+    
+    if (order.status === 'cancelled') {
+        statusHtml = `
+            <div class="cancelled-container">
+                <div class="cancelled-icon">
+                    <i class="fas fa-ban"></i>
+                </div>
+                <div class="cancelled-message">
+                    <h3>Order Cancelled ❌</h3>
+                    <p>This order has been cancelled. Please contact the restaurant if you have questions.</p>
+                    <p style="margin-top: 1rem; font-size: 0.9rem;">
+                        <i class="fas fa-phone"></i> Contact: 011-2368 2019
+                    </p>
+                </div>
+            </div>
+        `;
+    } else {
+        const statuses = ['pending', 'preparing', 'completed'];
+        const currentStatusIndex = statuses.indexOf(order.status);
+        const statusIcons = {
+            pending: 'fa-clock',
+            preparing: 'fa-utensils',
+            completed: 'fa-check-circle'
+        };
+        const statusLabels = {
+            pending: 'Order Received',
+            preparing: 'Preparing',
+            completed: 'Ready'
+        };
+        
+        statusHtml = `
+            <div class="status-timeline">
+                ${statuses.map((status, index) => {
+                    let statusClass = '';
+                    if (index < currentStatusIndex) statusClass = 'completed';
+                    else if (index === currentStatusIndex) statusClass = 'active';
+                    
+                    return `
+                        <div class="status-step ${statusClass}">
+                            <div class="status-icon">
+                                <i class="fas ${statusIcons[status]}"></i>
+                            </div>
+                            <div class="status-label">${statusLabels[status]}</div>
+                        </div>
+                    `;
+                }).join('')}
+            </div>
+        `;
+    }
+
+    container.innerHTML = `
+        <div class="order-card">
+            <div class="order-header" style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                <span style="font-weight: bold;">Order #${order.order_id}</span>
+                <span>${formattedDate}</span>
+            </div>
+
+            <!-- Countdown Timer (only for non-cancelled active orders) -->
+            <div id="countdownContainer">
+                ${order.status !== 'cancelled' && order.status !== 'completed' ? `
+                    <div class="countdown-card">
+                        <div class="countdown-label">
+                            ${order.status === 'pending' ? 'Estimated wait time' : 'Your food is being prepared!'}
+                        </div>
+                        <div class="countdown-value" id="countdownTimer">
+                            ${order.estimated_time || 15} minutes
+                        </div>
+                        <div class="countdown-message">
+                            <i class="fas fa-info-circle"></i> 
+                            ${order.status === 'pending' ? 'We\'ll notify you when cooking starts' : 'Almost ready!'}
+                        </div>
+                    </div>
+                ` : ''}
+                ${order.status === 'completed' ? `
+                    <div class="ready-message">
+                        <i class="fas fa-check-circle"></i>
+                        <h3>Your order is ready! 🎉</h3>
+                        <p>Your order will arrived to your table shortly!</p>
+                    </div>
+                ` : ''}
+            </div>
+
+            ${statusHtml}
+
+            <div class="order-details">
+                <h3>Order Items</h3>
+                ${itemsHtml}
+                <div class="detail-row" style="font-weight: bold; border-top: 2px solid #ddd; margin-top: 0.5rem; padding-top: 0.5rem;">
+                    <span>Total</span>
+                    <span>RM ${parseFloat(order.total_price).toFixed(2)}</span>
+                </div>
+                <div class="detail-row">
+                    <span>Payment Status</span>
+                    <span style="color: ${order.payment_status === 'paid' ? '#2e7d32' : '#f57c00'}">
+                        ${order.payment_status.toUpperCase()}
+                    </span>
+                </div>
+            </div>
+        </div>
+    `;
+
+    container.classList.remove('hidden');
+}
+
+        function updateCountdownDisplay(order) {
+            const container = document.getElementById('countdownContainer');
+            if (!container) return;
+
+            if (order.status === 'completed') {
+                container.innerHTML = `
+                    <div class="ready-message">
+                        <i class="fas fa-check-circle"></i>
+                        <h3>Your order is ready! 🎉</h3>
+                        <p>Please pick up your food at the counter</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Get estimated time from order or default
+            const estimatedMinutes = order.estimated_time || 15;
+            
+            // Calculate remaining time based on order age
+            const createdAt = new Date(order.created_at);
+            const now = new Date();
+            const minutesPassed = Math.floor((now - createdAt) / 60000);
+            let remainingMinutes = Math.max(0, estimatedMinutes - minutesPassed);
+
+            container.innerHTML = `
+                <div class="countdown-card">
+                    <div class="countdown-label">
+                        ${order.status === 'pending' ? 'Estimated wait time' : 'Your food is being prepared!'}
+                    </div>
+                    <div class="countdown-value" id="countdownTimer">
+                        ${remainingMinutes} minutes
+                    </div>
+                    <div class="countdown-message">
+                        <i class="fas fa-info-circle"></i> 
+                        ${order.status === 'pending' ? 'We\'ll notify you when cooking starts' : 'Almost ready!'}
+                    </div>
+                </div>
+            `;
+        }
+
+        function startLiveTracking(orderId) {
+            // Poll for updates every 10 seconds
+            if (countdownInterval) clearInterval(countdownInterval);
+            
+            countdownInterval = setInterval(async () => {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/orders/track/${orderId}`);
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        updateCountdownDisplay(result.data);
+                        
+                        // Refresh status timeline if status changed
+                        const oldContainer = document.getElementById('orderDetails');
+                        if (oldContainer) {
+                            // Store current order details to compare
+                            if (window.lastOrderStatus !== result.data.status) {
+                                window.lastOrderStatus = result.data.status;
+                                displayOrder(result.data);
+                            }
+                        }
+                    }
+                } catch (error) {
+                    console.log('Polling error:', error);
+                }
+            }, 10000); // Update every 10 seconds
+        }
+    </script>
+
+
+
+
+ <footer class="page-footer">
+        <div class="footer-content">
+            <div class="footer-links">
+
+                <a href="menu.html">
+                    <i class="fas fa-utensils"></i> Menu
+                </a>
+                <a href="track-order.html">
+                    <i class="fas fa-search"></i> Track Order
+                </a>
+                <a href="index.html" class="home-btn">
+                    <i class="fas fa-home"></i> Home
+                </a>
+                <a href="catering.html">
+                    <i class="fas fa-calendar-alt"></i> Catering
+                </a>
+                <a href="#" onclick="resetSession()">
+                    <i class="fas fa-refresh"></i> New Order
+                </a>
+            </div>
+            <div class="footer-copyright">
+                <i class="fas fa-qrcode"></i> DineQRve | Arbhi Catering
+                <br>© 2024 All Rights Reserved
+            </div>
+        </div>
+    </footer>
+
+    <script>
+    function resetSession() {
+        localStorage.removeItem('orderType');
+        localStorage.removeItem('tableNumber');
+        localStorage.removeItem('sessionTimestamp');
+        window.location.href = 'index.html';
+    }
+    </script>
+
+</body>
+</html>

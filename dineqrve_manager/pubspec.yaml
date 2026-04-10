@@ -1,0 +1,40 @@
+name: dineqrve_manager
+description: DineQRve Restaurant Management App
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.1.0
+  url_launcher: ^6.2.1
+  pdf: ^3.10.7           # For PDF generation (optional)
+  printing: ^5.11.1      # For printing receipts
+  share_plus: ^7.2.0     # For sharing receipts
+  image_picker: ^1.0.5  # For picking images from gallery/camera
+  # file_picker: ^6.1.1   # For picking files
+  path_provider: ^2.1.1  # For saving files
+  dio: ^5.4.0           # For file upload with progress
+  # Add other dependencies here if needed
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+  
+
+flutter:
+  uses-material-design: true
+  
+  # Assets section (if you have images)
+  # assets:
+  #   - assets/images/
+  
+  # Fonts section (if you have custom fonts)
+  # fonts:
+  #   - family: CustomFont
+  #     fonts:
+  #       - asset: fonts/CustomFont-Regular.ttf
